@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Tableau de classe</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --border: #e5e7eb;
+    }
+    body.night {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .panel {
+      width: 100%;
+      max-width: 900px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .clock {
+      font-size: 64px;
+      font-weight: 700;
+      letter-spacing: -2px;
+      line-height: 1;
+    }
+    .mode-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 28px;
+      padding: 14px 20px;
+      border-radius: 16px;
+      cursor: pointer;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .status-btn {
+      border: 2px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 18px;
+      padding: 22px 14px;
+      font-size: 20px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .status-btn.active {
+      border-color: var(--accent);
+      outline: 3px solid color-mix(in srgb, var(--accent) 25%, transparent);
+    }
+    .note {
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 16px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <div class="top">
+      <div class="clock" id="clock">--:--</div>
+      <button class="mode-btn" id="modeBtn" type="button" aria-label="Basculer jour ou nuit">☀️</button>
+    </div>
+
+    <div class="grid">
+      <button class="status-btn active" data-msg="Silence / Travail individuel" type="button">🤫 Silence</button>
+      <button class="status-btn" data-msg="Chuchotements / Binôme" type="button">💬 Chuchoté</button>
+      <button class="status-btn" data-msg="Échanges autorisés" type="button">📢 Groupe</button>
+    </div>
+
+    <div class="note" id="note">Silence / Travail individuel</div>
+  </div>
+
+  <script>
+    const clockEl = document.getElementById("clock");
+    const modeBtn = document.getElementById("modeBtn");
+    const noteEl = document.getElementById("note");
+    const btns = document.querySelectorAll(".status-btn");
+
+    function updateClock() {
+      const now = new Date();
+      clockEl.textContent = now.toLocaleTimeString("fr-FR", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    modeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("night");
+      modeBtn.textContent = document.body.classList.contains("night") ? "🌙" : "☀️";
+    });
+
+    btns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        btns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        noteEl.textContent = btn.dataset.msg;
+      });
+    });
+  </script>
+</body>
+</html>
