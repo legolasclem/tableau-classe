@@ -1,190 +1,547 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Tableau de classe</title>
-  <style>
-    :root {
-      --bg: #eef2f6;
-      --surface: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-      --accent: #1d4ed8;
-      --ok: #15803d;
-      --warn: #b45309;
-      --stop: #b91c1c;
-    }
-    body.night {
-      --bg: #090d16;
-      --surface: #111827;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #1f2937;
-      --accent: #38bdf8;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100dvh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      display: grid;
-      grid-template-rows: auto 1fr;
-      gap: 18px;
-      padding: 20px;
-    }
-    header {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .clock {
-      font-size: clamp(44px, 7vw, 84px);
-      font-weight: 800;
-      letter-spacing: -2px;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-    }
-    .controls { display: flex; gap: 12px; align-items: center; }
-    button {
-      font: inherit;
-      border: 2px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 16px;
-      padding: 12px 18px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    main {
-      display: grid;
-      grid-template-columns: 1.3fr 0.9fr;
-      gap: 18px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .label { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
-    textarea {
-      width: 100%;
-      flex: 1;
-      min-height: 180px;
-      resize: none;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      background: transparent;
-      color: var(--text);
-      font-size: clamp(24px, 3.4vw, 40px);
-      line-height: 1.3;
-      padding: 16px;
-    }
-    .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    .mode-btn.active[data-mode="silence"] { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--surface)); }
-    .mode-btn.active[data-mode="whisper"] { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, var(--surface)); }
-    .mode-btn.active[data-mode="group"] { border-color: var(--stop); background: color-mix(in srgb, var(--stop) 14%, var(--surface)); }
-    .timer-val { font-size: clamp(48px, 8vw, 92px); font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
-    .timer-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-    @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Tableau de classe</title>
+<style>
+:root {
+--bg: #eef4fb;
+--bg-grid: rgba(18, 51, 107, 0.05);
+--card: #ffffff;
+--text: #12336b;
+--muted: #5a7299;
+--accent: #2563eb;
+--accent-soft: #e0ecff;
+--border: #d7e4f5;
+--header-bg: #12336b;
+--header-text: #ffffff;
+--shadow: 0 6px 18px rgba(18, 51, 107, 0.08);
+}
+body.dark {
+--bg: #0f172a;
+--bg-grid: rgba(255, 255, 255, 0.04);
+--card: #1e293b;
+--text: #f1f5f9;
+--muted: #94a3b8;
+--accent: #3b82f6;
+--accent-soft: #334155;
+--border: #334155;
+--header-bg: #0b1220;
+--header-text: #f8fafc;
+--shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; min-height: 100%; }
+body {
+padding: 14px 14px 68px 14px;
+font-family: -apple-system, BlinkMacSystemFont, "Avenir Next", Helvetica, Arial, sans-serif;
+color: var(--text);
+background-color: var(--bg);
+background-image:
+linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+background-size: 40px 40px;
+}
+
+/* Header */
+header {
+display: -webkit-flex; display: flex;
+-webkit-justify-content: space-between; justify-content: space-between;
+-webkit-align-items: center; align-items: center;
+background: var(--header-bg);
+color: var(--header-text);
+padding: 12px 20px;
+border-radius: 18px;
+box-shadow: var(--shadow);
+margin-bottom: 12px;
+}
+#date { font-size: 22px; font-weight: 600; text-transform: capitalize; }
+.header-right { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+#heure { font-size: 42px; font-weight: 700; letter-spacing: 1px; margin-right: 14px; color: #dbeafe; }
+.icon-btn {
+background: rgba(255,255,255,0.15);
+color: #fff;
+border: 0;
+border-radius: 12px;
+width: 40px; height: 40px;
+font-size: 18px;
+margin-left: 6px;
+cursor: pointer;
+display: -webkit-flex; display: flex;
+-webkit-align-items: center; align-items: center;
+-webkit-justify-content: center; justify-content: center;
+}
+
+/* Cards */
+.card {
+background: var(--card);
+border: 1px solid var(--border);
+border-radius: 18px;
+padding: 12px 18px;
+box-shadow: var(--shadow);
+margin-bottom: 12px;
+}
+#histoire {
+font-size: 18px;
+font-weight: 500;
+display: -webkit-flex; display: flex;
+-webkit-align-items: center; align-items: center;
+}
+#histoire span.badge {
+background: var(--accent-soft);
+color: var(--accent);
+font-size: 13px;
+font-weight: 700;
+padding: 4px 10px;
+border-radius: 999px;
+margin-right: 10px;
+white-space: nowrap;
+}
+
+/* Grid layout */
+.row {
+display: -webkit-flex; display: flex;
+-webkit-justify-content: space-between; justify-content: space-between;
+-webkit-flex-wrap: wrap; flex-wrap: wrap;
+}
+.col { width: 49%; }
+@media (max-width: 700px) { .col { width: 100%; } }
+
+h2 { margin: 0 0 8px 0; font-size: 19px; color: var(--text); }
+
+/* Controls */
+button {
+font: inherit;
+font-size: 16px;
+font-weight: 600;
+border: 0;
+border-radius: 10px;
+background: var(--accent);
+color: #fff;
+padding: 8px 14px;
+cursor: pointer;
+}
+button.secondary {
+background: var(--accent-soft);
+color: var(--text);
+}
+input {
+font: inherit;
+font-size: 16px;
+padding: 7px 10px;
+border: 1px solid var(--border);
+border-radius: 10px;
+background: var(--bg);
+color: var(--text);
+}
+
+/* Minuteur */
+#minuteur-box {
+display: -webkit-flex; display: flex;
+-webkit-align-items: center; align-items: center;
+-webkit-flex-wrap: wrap; flex-wrap: wrap;
+}
+#reste {
+font-size: 36px;
+font-weight: 700;
+min-width: 98px;
+margin-right: 10px;
+font-variant-numeric: tabular-nums;
+}
+#minutes { width: 64px; text-align: center; margin-right: 6px; }
+#minuteur.fini {
+background: var(--accent);
+color: #fff;
+}
+#minuteur.fini h2, #minuteur.fini #reste { color: #fff; }
+#minuteur.fini button.secondary { background: rgba(255,255,255,0.22); color: #fff; }
+#minuteur.fini button.primary { background: #fff; color: var(--accent); }
+
+/* Tirage */
+#tirage-box {
+display: -webkit-flex; display: flex;
+-webkit-align-items: center; align-items: center;
+-webkit-flex-wrap: wrap; flex-wrap: wrap;
+}
+#effectif { width: 62px; text-align: center; margin: 0 8px 0 4px; }
+#numero {
+font-size: 34px;
+font-weight: 700;
+color: var(--accent);
+margin-left: 12px;
+}
+#tirage-info { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+/* Listes */
+ul {
+list-style: none;
+padding: 0;
+margin: 0 0 8px 0;
+max-height: 29vh;
+overflow-y: auto;
+-webkit-overflow-scrolling: touch;
+}
+li {
+font-size: 18px;
+padding: 8px 0;
+border-bottom: 1px solid var(--border);
+display: -webkit-flex; display: flex;
+-webkit-align-items: flex-start; align-items: flex-start;
+}
+li span { -webkit-flex: 1; flex: 1; cursor: pointer; word-break: break-word; }
+li.fait span { text-decoration: line-through; opacity: 0.45; }
+li button {
+background: none;
+color: var(--muted);
+padding: 0 6px;
+font-size: 20px;
+font-weight: 400;
+}
+.add-row {
+display: -webkit-flex; display: flex;
+}
+.add-row input { -webkit-flex: 1; flex: 1; margin-right: 8px; }
+
+/* Piste d'animations */
+#piste {
+position: fixed;
+left: 0; right: 0; bottom: 0;
+height: 60px;
+overflow: hidden;
+pointer-events: none;
+}
+#globe, #avion {
+display: none;
+position: absolute;
+left: -80px;
+}
+#globe {
+bottom: 4px;
+-webkit-animation: course 14s linear;
+animation: course 14s linear;
+}
+#avion {
+bottom: 12px;
+-webkit-animation: vol 12s linear;
+animation: vol 12s linear;
+}
+.j {
+-webkit-animation: jambe 0.38s ease-in-out infinite alternate;
+animation: jambe 0.38s ease-in-out infinite alternate;
+-webkit-transform-origin: 24px 34px;
+transform-origin: 24px 34px;
+}
+.k { -webkit-animation-direction: alternate-reverse; animation-direction: alternate-reverse; }
+
+@-webkit-keyframes course {
+0% { -webkit-transform: translateX(0) translateY(0); }
+25% { -webkit-transform: translateX(30vw) translateY(-5px); }
+50% { -webkit-transform: translateX(60vw) translateY(0); }
+75% { -webkit-transform: translateX(90vw) translateY(-5px); }
+100% { -webkit-transform: translateX(120vw) translateY(0); }
+}
+@keyframes course {
+0% { transform: translateX(0) translateY(0); }
+25% { transform: translateX(30vw) translateY(-5px); }
+50% { transform: translateX(60vw) translateY(0); }
+75% { transform: translateX(90vw) translateY(-5px); }
+100% { transform: translateX(120vw) translateY(0); }
+}
+@-webkit-keyframes vol {
+0% { -webkit-transform: translateX(0) translateY(0) rotate(-4deg); }
+25% { -webkit-transform: translateX(30vw) translateY(-10px) rotate(3deg); }
+50% { -webkit-transform: translateX(60vw) translateY(4px) rotate(-5deg); }
+75% { -webkit-transform: translateX(90vw) translateY(-8px) rotate(2deg); }
+100% { -webkit-transform: translateX(120vw) translateY(-2px) rotate(-3deg); }
+}
+@keyframes vol {
+0% { transform: translateX(0) translateY(0) rotate(-4deg); }
+25% { transform: translateX(30vw) translateY(-10px) rotate(3deg); }
+50% { transform: translateX(60vw) translateY(4px) rotate(-5deg); }
+75% { transform: translateX(90vw) translateY(-8px) rotate(2deg); }
+100% { transform: translateX(120vw) translateY(-2px) rotate(-3deg); }
+}
+@-webkit-keyframes jambe {
+from { -webkit-transform: rotate(28deg); }
+to { -webkit-transform: rotate(-28deg); }
+}
+@keyframes jambe {
+from { transform: rotate(28deg); }
+to { transform: rotate(-28deg); }
+}
+</style>
 </head>
 <body>
-  <header>
-    <div class="clock" id="clock">--:--</div>
-    <div class="controls">
-      <button type="button" id="themeBtn">🌙 Nuit</button>
-    </div>
-  </header>
 
-  <main>
-    <section class="card">
-      <div class="label">Consigne du moment</div>
-      <textarea id="task" placeholder="Écris la consigne ici..."></textarea>
-      <div class="modes">
-        <button type="button" class="mode-btn active" data-mode="silence">🟢 Silence</button>
-        <button type="button" class="mode-btn" data-mode="whisper">🟠 Chuchoté</button>
-        <button type="button" class="mode-btn" data-mode="group">🔴 Groupe</button>
-      </div>
-    </section>
+<header>
+<div id="date"></div>
+<div class="header-right">
+<div id="heure"></div>
+<button class="icon-btn" id="btn-anim" title="Lancer une animation" aria-label="Lancer une animation">✈️</button>
+<button class="icon-btn" id="btn-theme" title="Mode sombre / clair" aria-label="Changer le thème">🌙</button>
+</div>
+</header>
 
-    <section class="card">
-      <div class="label">Minuteur</div>
-      <div class="timer-val" id="timer">05:00</div>
-      <div class="timer-row">
-        <button type="button" data-min="3">3 min</button>
-        <button type="button" data-min="5">5 min</button>
-        <button type="button" data-min="10">10 min</button>
-        <button type="button" data-min="15">15 min</button>
-      </div>
-      <div class="timer-row">
-        <button type="button" id="startBtn">▶ Démarrer</button>
-        <button type="button" id="resetBtn">↺ Reset</button>
-      </div>
-    </section>
-  </main>
+<div class="card" id="histoire"></div>
 
-  <script>
-    const clock = document.getElementById("clock");
-    const tickClock = () => {
-      const d = new Date();
-      clock.textContent = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-    };
-    tickClock();
-    setInterval(tickClock, 1000);
+<div class="row">
+<div class="card col" id="minuteur">
+<h2>Minuteur</h2>
+<div id="minuteur-box">
+<span id="reste">0:00</span>
+<input id="minutes" type="number" min="1" max="180" value="5" aria-label="Minutes">
+<button id="lancer" class="primary" style="margin-right:6px">Lancer</button>
+<button id="stop" class="secondary">Stop</button>
+</div>
+</div>
 
-    const themeBtn = document.getElementById("themeBtn");
-    themeBtn.addEventListener("click", () => {
-      const isNight = document.body.classList.toggle("night");
-      themeBtn.textContent = isNight ? "☀️ Jour" : "🌙 Nuit";
-    });
+<div class="card col">
+<h2>Tirage au sort</h2>
+<div id="tirage-box">
+<span>Élèves</span>
+<input id="effectif" type="number" min="1" max="40" value="25" aria-label="Nombre d'élèves">
+<button id="tirer" style="margin-right:6px">Tirer</button>
+<button id="reset-tirage" class="secondary">↺</button>
+<span id="numero"></span>
+</div>
+<div id="tirage-info"></div>
+</div>
+</div>
 
-    const modeBtns = document.querySelectorAll(".mode-btn");
-    modeBtns.forEach((b) => b.addEventListener("click", () => {
-      modeBtns.forEach((x) => x.classList.remove("active"));
-      b.classList.add("active");
-    }));
+<div class="row">
+<section class="card col">
+<h2>Agenda</h2>
+<ul id="programme"></ul>
+<div class="add-row">
+<input id="i-programme" placeholder="Ajouter à l’agenda">
+<button data-l="programme">+</button>
+</div>
+</section>
 
-    let remaining = 300;
-    let base = 300;
-    let interval = null;
-    const timerEl = document.getElementById("timer");
-    const renderTimer = () => {
-      const m = String(Math.floor(remaining / 60)).padStart(2, "0");
-      const s = String(remaining % 60).padStart(2, "0");
-      timerEl.textContent = `${m}:${s}`;
-    };
-    document.querySelectorAll("[data-min]").forEach((btn) => btn.addEventListener("click", () => {
-      clearInterval(interval); interval = null;
-      base = remaining = Number(btn.dataset.min) * 60;
-      renderTimer();
-    }));
-    document.getElementById("startBtn").addEventListener("click", () => {
-      if (interval) { clearInterval(interval); interval = null; return; }
-      interval = setInterval(() => {
-        if (remaining > 0) { remaining--; renderTimer(); }
-        else { clearInterval(interval); interval = null; }
-      }, 1000);
-    });
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      clearInterval(interval); interval = null;
-      remaining = base;
-      renderTimer();
-    });
-  </script>
+<section class="card col">
+<h2>À faire</h2>
+<ul id="afaire"></ul>
+<div class="add-row">
+<input id="i-afaire" placeholder="Nouvelle tâche">
+<button data-l="afaire">+</button>
+</div>
+</section>
+</div>
+
+<div id="piste" aria-hidden="true">
+<svg id="globe" width="52" height="54" viewBox="0 0 48 52">
+<g stroke="#12336b" stroke-width="4" stroke-linecap="round">
+<path class="j" d="M24 34v14"/>
+<path class="j k" d="M24 34v14"/>
+</g>
+<circle cx="24" cy="20" r="18" fill="#3d86d6" stroke="#12336b" stroke-width="2"/>
+<path d="M11 12q9-7 15 0t-5 9q-9 1-10-9M29 25q9-4 9 3t-8 6z" fill="#8fd3a0"/>
+<circle cx="28" cy="17" r="2.2" fill="#12336b"/>
+<circle cx="35" cy="17" r="2.2" fill="#12336b"/>
+<path d="M29 22q2.5 2.5 5 0" fill="none" stroke="#12336b" stroke-width="1.8" stroke-linecap="round"/>
+</svg>
+<svg id="avion" width="62" height="40" viewBox="0 0 62 40">
+<path d="M2 20h10" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round"/>
+<path d="M14 6l46 14L14 34l9-14z" fill="#ffffff" stroke="#12336b" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>
+</div>
+
+<script>
+(function() {
+// Thème
+var btnTheme = document.getElementById('btn-theme');
+try {
+if (localStorage.getItem('tableau_theme') === 'dark') {
+document.body.className = 'dark';
+btnTheme.textContent = '☀️';
+}
+} catch (e) {}
+btnTheme.onclick = function() {
+var dark = document.body.className === 'dark';
+document.body.className = dark ? '' : 'dark';
+btnTheme.textContent = dark ? '🌙' : '☀️';
+try { localStorage.setItem('tableau_theme', dark ? 'light' : 'dark'); } catch (e) {}
+};
+
+// Horloge
+var jours = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+var mois = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function horloge() {
+var d = new Date();
+document.getElementById('date').textContent = jours[d.getDay()] + ' ' + d.getDate() + ' ' + mois[d.getMonth()];
+document.getElementById('heure').textContent = d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2);
+}
+horloge();
+setInterval(horloge, 5000);
+
+// Listes
+var listes = { programme: [], afaire: [] };
+try {
+var s = JSON.parse(localStorage.getItem('tableau'));
+if (s && s.programme && s.afaire) listes = s;
+} catch (e) {}
+function garder() {
+try { localStorage.setItem('tableau', JSON.stringify(listes)); } catch (e) {}
+}
+function afficher(nom) {
+var ul = document.getElementById(nom);
+ul.innerHTML = '';
+listes[nom].forEach(function(item, i) {
+var li = document.createElement('li');
+var t = document.createElement('span');
+var x = document.createElement('button');
+if (item.fait) li.className = 'fait';
+t.textContent = item.texte;
+t.onclick = function() { item.fait = !item.fait; garder(); afficher(nom); };
+x.textContent = '×';
+x.onclick = function() { listes[nom].splice(i, 1); garder(); afficher(nom); };
+li.appendChild(t);
+li.appendChild(x);
+ul.appendChild(li);
+});
+}
+[].forEach.call(document.querySelectorAll('button[data-l]'), function(b) {
+var nom = b.getAttribute('data-l');
+var champ = document.getElementById('i-' + nom);
+function ajouter() {
+var v = champ.value.trim();
+if (!v) return;
+listes[nom].push({ texte: v, fait: false });
+champ.value = '';
+garder();
+afficher(nom);
+}
+b.onclick = ajouter;
+champ.onkeydown = function(e) { if (e.keyCode === 13) ajouter(); };
+afficher(nom);
+});
+
+// Éphéméride
+var dates = [
+['01-01','1958 : entrée en vigueur de la CEE'],
+['01-21','1793 : exécution de Louis XVI'],
+['01-27','1945 : libération du camp d’Auschwitz'],
+['02-04','1794 : la Convention abolit l’esclavage'],
+['02-11','1990 : libération de Nelson Mandela'],
+['03-18','1871 : début de la Commune de Paris'],
+['03-25','1957 : signature des traités de Rome'],
+['04-12','1961 : Gagarine, premier homme dans l’espace'],
+['04-21','1944 : les Françaises obtiennent le droit de vote'],
+['04-27','1848 : abolition de l’esclavage en France'],
+['05-08','1945 : victoire des Alliés en Europe'],
+['05-09','1950 : déclaration Schuman'],
+['05-29','1453 : prise de Constantinople'],
+['06-06','1944 : débarquement en Normandie'],
+['06-18','1940 : appel du général de Gaulle'],
+['06-28','1919 : traité de Versailles'],
+['07-14','1789 : prise de la Bastille'],
+['08-26','1789 : Déclaration des droits de l’homme et du citoyen'],
+['09-01','1939 : l’Allemagne envahit la Pologne'],
+['09-20','1792 : bataille de Valmy'],
+['10-04','1958 : Constitution de la Ve République'],
+['10-12','1492 : Christophe Colomb atteint l’Amérique'],
+['11-09','1989 : chute du mur de Berlin'],
+['11-11','1918 : armistice de la Première Guerre mondiale'],
+['12-02','1804 : sacre de Napoléon Ier'],
+['12-09','1905 : loi de séparation des Églises et de l’État'],
+['12-10','1948 : Déclaration universelle des droits de l’homme'],
+['12-25','800 : couronnement de Charlemagne']
+];
+function histoire() {
+var d = new Date();
+var c = ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+var e = dates.filter(function(x) { return x[0] >= c; })[0] || dates[0];
+var quand = e[0] === c ? 'Ce jour-là' : 'Bientôt, le ' + (+e[0].slice(3) === 1 ? '1er' : +e[0].slice(3)) + ' ' + mois[+e[0].slice(0, 2) - 1];
+document.getElementById('histoire').innerHTML = '<span class="badge">' + quand + '</span><span>En ' + e[1].replace(' : ', ', ') + '</span>';
+}
+histoire();
+setInterval(histoire, 60000);
+
+// Minuteur + bip doux
+var fin = 0;
+var boite = document.getElementById('minuteur');
+function bip() {
+try {
+var Ctx = window.AudioContext || window.webkitAudioContext;
+if (!Ctx) return;
+var ctx = new Ctx();
+var osc = ctx.createOscillator();
+var gain = ctx.createGain();
+osc.type = 'sine';
+osc.frequency.value = 660;
+gain.gain.value = 0.15;
+osc.connect(gain);
+gain.connect(ctx.destination);
+osc.start();
+setTimeout(function() { osc.stop(); ctx.close(); }, 350);
+} catch (e) {}
+}
+function tic() {
+if (!fin) return;
+var r = Math.max(0, Math.ceil((fin - Date.now()) / 1000));
+document.getElementById('reste').textContent = Math.floor(r / 60) + ':' + ('0' + (r % 60)).slice(-2);
+if (!r) {
+fin = 0;
+boite.className = 'card col fini';
+bip();
+}
+}
+setInterval(tic, 250);
+function lancer(m) {
+boite.className = 'card col';
+fin = m ? Date.now() + m * 60000 : 0;
+document.getElementById('reste').textContent = '0:00';
+tic();
+}
+document.getElementById('lancer').onclick = function() {
+var m = parseInt(document.getElementById('minutes').value, 10);
+if (m > 0) lancer(m);
+};
+document.getElementById('stop').onclick = function() { lancer(0); };
+
+// Tirage au sort sans répétition
+var dejaTires = [];
+function majInfoTirage(n) {
+var restant = Math.max(0, n - dejaTires.length);
+document.getElementById('tirage-info').textContent = dejaTires.length
+? 'Restants : ' + restant + ' / ' + n
+: '';
+}
+document.getElementById('tirer').onclick = function() {
+var n = parseInt(document.getElementById('effectif').value, 10);
+if (!(n > 0)) return;
+if (dejaTires.length >= n) dejaTires = [];
+var dispo = [];
+for (var i = 1; i <= n; i++) {
+if (dejaTires.indexOf(i) === -1) dispo.push(i);
+}
+var choix = dispo[Math.floor(Math.random() * dispo.length)];
+dejaTires.push(choix);
+document.getElementById('numero').textContent = 'n° ' + choix;
+majInfoTirage(n);
+};
+document.getElementById('reset-tirage').onclick = function() {
+dejaTires = [];
+document.getElementById('numero').textContent = '';
+majInfoTirage(parseInt(document.getElementById('effectif').value, 10) || 0);
+};
+
+// Animations (globe + avion)
+var tour = 0;
+function passage() {
+var el = document.getElementById(tour++ % 2 ? 'avion' : 'globe');
+el.style.display = 'none';
+el.offsetHeight; // force le redémarrage de l'animation
+el.style.display = 'block';
+setTimeout(function() { el.style.display = 'none'; }, 14000);
+}
+document.getElementById('btn-anim').onclick = passage;
+setTimeout(passage, 4000);
+setInterval(passage, 180000);
+})();
+</script>
 </body>
 </html>
